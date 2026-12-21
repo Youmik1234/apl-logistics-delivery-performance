@@ -16,6 +16,7 @@ class PublishedAggregateTests(unittest.TestCase):
     def setUpClass(cls):
         cls.fact = pd.read_csv(DATA / "delivery_fact_aggregated.csv.gz")
         cls.countries = pd.read_csv(DATA / "country_summary.csv")
+        cls.kpis = pd.read_csv(DATA / "kpi_summary.csv")
         cls.quality = pd.read_csv(DATA / "data_quality_summary.csv")
 
     def count(self, status):
@@ -60,10 +61,42 @@ class PublishedAggregateTests(unittest.TestCase):
         self.assertIn("Late_Rate_Pct", self.countries.columns)
 
     def test_country_ranking_excludes_small_categories(self):
+        self.assertEqual(
+            self.countries.columns.tolist(),
+            ["Order Country", "Eligible_Records", "Late_Rate_Pct"],
+        )
         self.assertEqual(len(self.countries), 96)
         self.assertTrue(self.countries["Order Country"].is_unique)
         self.assertTrue((self.countries["Eligible_Records"] >= 100).all())
         self.assertTrue(self.countries["Late_Rate_Pct"].between(0, 100).all())
+
+    def test_published_kpis_match_verified_metrics(self):
+        values = self.kpis.set_index("KPI")["Value"]
+        expected = {
+            "Total records": 180519,
+            "Cancelled records": 7754,
+            "Eligible non-cancelled records": 172765,
+            "Late deliveries": 98977,
+            "Exactly on-time deliveries": 32196,
+            "Early deliveries": 41592,
+            "Late-risk flag share (all records, %)": 54.82913155955883,
+            "Late delivery rate (non-cancelled, %)": 57.28996035076549,
+            "Exactly on-time rate (non-cancelled, %)": 18.63571904031488,
+            "Early rate (non-cancelled, %)": 24.07432060891963,
+            "Within-schedule rate (non-cancelled, %)": 42.71003964923451,
+            "Average delay among late deliveries (days)": 1.6181840225506936,
+            "Average signed gap (non-cancelled, days)": 0.5654964836627789,
+            "Median signed gap (non-cancelled, days)": 1.0,
+        }
+        self.assertEqual(set(expected), set(values.index))
+        for name, expected_value in expected.items():
+            self.assertAlmostEqual(float(values[name]), expected_value, places=6)
+
+    def test_aggregated_gap_totals_and_risk_counts_reconcile(self):
+        self.assertTrue(
+            (self.fact["Gap_Sum"] == self.fact["Delivery Delay Gap"] * self.fact["Records"]).all()
+        )
+        self.assertEqual(int(self.fact["Late_Risk_Records"].sum()), 98977)
 
     def test_quality_file_records_source_reconciliation(self):
         rows = self.quality.set_index("Check")
@@ -111,6 +144,11 @@ class PreparationPipelineTests(unittest.TestCase):
         self.assertEqual(int(fact["Gap_Sum"].sum()), 2)
         self.assertAlmostEqual(float(kpis.loc["Late delivery rate (non-cancelled, %)", "Value"]), 100 / 3)
         self.assertTrue((output / "country_summary.csv").exists())
+        country = pd.read_csv(output / "country_summary.csv")
+        self.assertEqual(
+            country.columns.tolist(),
+            ["Order Country", "Eligible_Records", "Late_Rate_Pct"],
+        )
         self.assertTrue((output / "shipping_mode_summary.csv").exists())
         self.assertTrue((output / "region_summary.csv").exists())
         self.assertTrue((output / "market_summary.csv").exists())
@@ -140,6 +178,7 @@ class PreparationPipelineTests(unittest.TestCase):
 
     def test_pipeline_rejects_fractional_durations(self):
         data = self.fixture()
+        data["Days for shipping (real)"] = data["Days for shipping (real)"].astype("float64")
         data.loc[0, "Days for shipping (real)"] = 1.5
         with self.assertRaisesRegex(ValueError, "whole days"):
             self.run_fixture(data)

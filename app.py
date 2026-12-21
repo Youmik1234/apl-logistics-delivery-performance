@@ -180,7 +180,7 @@ with overview:
     })
     with left:
         st.plotly_chart(px.pie(status, names="Delivery outcome", values="Records", hole=.48,
-                               title="Delivery outcome distribution"), use_container_width=True)
+                               title="Delivery outcome distribution"), width="stretch")
     with right:
         gaps = (
             eligible_rows.groupby("Delivery Delay Gap", as_index=False)["Records"].sum()
@@ -190,7 +190,7 @@ with overview:
         fig = px.bar(gaps, x="Delay gap (days)", y="Records", text="Records",
                      title="Delivery delay-gap distribution (non-cancelled)")
         fig.add_vline(x=0, line_dash="dash", annotation_text="Scheduled day")
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
     a, b = st.columns(2)
     a.metric("Average signed gap", f"{avg_signed_gap:.2f} days")
     b.metric("Late deliveries", f"{late:,}")
@@ -200,7 +200,7 @@ with overview:
             "Records": [risk_count, all_count - risk_count],
         }), x="Late delivery risk flag", y="Records", text="Records",
               title="Late_delivery_risk flag distribution"),
-        use_container_width=True,
+        width="stretch",
     )
 
 with modes_tab:
@@ -218,11 +218,11 @@ with modes_tab:
                  y="Late rate (%)", text="Late rate (%)", title="Late-delivery rate by shipping mode")
     fig.update_traces(texttemplate="%{text:.1f}%", textposition="outside")
     fig.update_layout(yaxis_range=[0, 110], xaxis_title="", yaxis_title="Late deliveries (%)")
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, width="stretch")
     st.dataframe(mode_rows.style.format({
         "Late rate (%)": "{:.2f}%", "Exactly on-time (%)": "{:.2f}%",
         "Within schedule (%)": "{:.2f}%"
-    }), use_container_width=True, hide_index=True)
+    }), width="stretch", hide_index=True)
     st.warning("Scheduled durations differ by mode (Same Day: 0; First Class: 1; Second Class: 2; Standard Class: 4 days). Observed differences do not prove causation.")
 
 with geo_tab:
@@ -235,12 +235,12 @@ with geo_tab:
     st.plotly_chart(px.imshow(matrix, labels=dict(x="Market", y="Order region", color="Late rate (%)"),
                               aspect="auto", color_continuous_scale="Reds",
                               title="Regional × market late-delivery heatmap"),
-                    use_container_width=True)
+                    width="stretch")
     st.caption("Cells with fewer than 30 eligible records are suppressed.")
     region = geo.groupby("Order Region")[["Eligible", "Late"]].sum().reset_index()
     region["Late rate (%)"] = region["Late"] / region["Eligible"] * 100
     st.dataframe(region.sort_values("Late rate (%)", ascending=False).style.format(
-        {"Late rate (%)": "{:.2f}%"}), use_container_width=True, hide_index=True)
+        {"Late rate (%)": "{:.2f}%"}), width="stretch", hide_index=True)
     all_filters = (
         set(selected_modes) == set(modes) and set(selected_regions) == set(regions)
         and set(selected_markets) == set(markets) and set(selected_segments) == set(segments)
@@ -250,7 +250,7 @@ with geo_tab:
         st.plotly_chart(px.bar(view.sort_values("Late_Rate_Pct"), x="Late_Rate_Pct",
                                y="Order Country", orientation="h", text="Late_Rate_Pct",
                                title="Highest late-rate destination countries (min. 300 eligible records)"),
-                        use_container_width=True)
+                        width="stretch")
     else:
         st.caption("Country ranking is shown only when all filters are set to All.")
 
@@ -264,13 +264,13 @@ with segment_tab:
     seg["Late rate (%)"] = seg["Late"] / seg["Eligible"] * 100
     seg["Within schedule (%)"] = (seg["On_Time"] + seg["Early"]) / seg["Eligible"] * 100
     st.plotly_chart(px.bar(seg, x="Customer Segment", y="Late rate (%)", text="Late rate (%)",
-                           title="Late-delivery rate by customer segment"), use_container_width=True)
+                           title="Late-delivery rate by customer segment"), width="stretch")
     st.dataframe(seg.style.format({"Late rate (%)": "{:.2f}%", "Within schedule (%)": "{:.2f}%"}),
-                 use_container_width=True, hide_index=True)
+                 width="stretch", hide_index=True)
 
 with data_tab:
     st.markdown("### Source-data quality checks")
-    st.dataframe(quality, use_container_width=True, hide_index=True)
+    st.dataframe(quality, width="stretch", hide_index=True)
     st.markdown("### KPI definitions")
     st.markdown("""
     - Delivery Delay Gap = actual shipping days − scheduled shipping days.

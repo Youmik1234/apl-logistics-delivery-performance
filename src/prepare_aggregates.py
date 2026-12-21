@@ -160,9 +160,13 @@ def prepare(source_csv: Path, output_dir: Path) -> dict[str, object]:
     )
     fact.to_csv(output_dir / "delivery_fact_aggregated.csv.gz", index=False, compression="gzip")
 
-    # Do not publish country categories with fewer than 100 source records.
+    # Publish country-level rates only for categories with at least 100 eligible
+    # non-cancelled records. Keep the public table limited to dashboard fields.
     country = group_summary(data, ["Order Country"])
-    country = country.loc[country["Records"] >= 100].sort_values("Records", ascending=False)
+    country = country.loc[
+        country["Eligible_Records"] >= 100,
+        ["Order Country", "Eligible_Records", "Late_Rate_Pct"],
+    ].sort_values("Eligible_Records", ascending=False)
     country.to_csv(output_dir / "country_summary.csv", index=False)
 
     cancelled = data["Delivery Status"].eq(CANCELLED)
