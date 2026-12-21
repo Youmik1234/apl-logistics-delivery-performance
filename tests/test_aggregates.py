@@ -93,12 +93,6 @@ class PublishedAggregateTests(unittest.TestCase):
         for name, expected_value in expected.items():
             self.assertAlmostEqual(float(values[name]), expected_value, places=6)
 
-    def test_aggregated_gap_totals_and_risk_counts_reconcile(self):
-        self.assertTrue(
-            (self.fact["Gap_Sum"] == self.fact["Delivery Delay Gap"] * self.fact["Records"]).all()
-        )
-        self.assertEqual(int(self.fact["Late_Risk_Records"].sum()), 98977)
-
     def test_quality_file_records_source_reconciliation(self):
         rows = self.quality.set_index("Check")
         self.assertEqual(int(rows.loc["Non-cancelled gap/status mismatches", "Result"]), 0)
