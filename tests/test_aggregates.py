@@ -79,6 +79,7 @@ class PublishedAggregateTests(unittest.TestCase):
             "Late deliveries": 98977,
             "Exactly on-time deliveries": 32196,
             "Early deliveries": 41592,
+            "Late-risk flag records": 98977,
             "Late-risk flag share (all records, %)": 54.82913155955883,
             "Late delivery rate (non-cancelled, %)": 57.28996035076549,
             "Exactly on-time rate (non-cancelled, %)": 18.63571904031488,
