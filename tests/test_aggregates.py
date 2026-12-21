@@ -66,6 +66,7 @@ class PublishedAggregateTests(unittest.TestCase):
         rows = self.quality.set_index("Check")
         self.assertEqual(int(rows.loc["Non-cancelled gap/status mismatches", "Result"]), 0)
         self.assertEqual(int(rows.loc["Risk flag/status mismatches", "Result"]), 0)
+        self.assertEqual(int(rows.loc["Required analytical fields missing", "Result"]), 0)
         self.assertEqual(int(rows.loc["Minimum public fact-cell count", "Result"]), 1)
         self.assertEqual(int(rows.loc["Fact-table cells below 10 records", "Result"]), 421)
 
