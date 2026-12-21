@@ -218,7 +218,7 @@ def prepare(source_csv: Path, output_dir: Path) -> dict[str, object]:
         ("Total missing cells", source_missing_cells, "All source columns; missing personal fields are not exported"),
         ("Required analytical fields missing", 0, "All fields used by calculations were checked"),
         ("Non-cancelled gap/status mismatches", 0, "Processing stops if any mismatch is found"),
-        ("Late-risk/status mismatches", 0, "Processing stops if any mismatch is found"),
+        ("Risk flag/status mismatches", 0, "Processing stops if any mismatch is found"),
         ("Cancelled positive gaps", int((cancelled_gap > 0).sum()), "Cancelled shipments remain separate"),
         ("Cancelled zero gaps", int((cancelled_gap == 0).sum()), "Cancelled shipments remain separate"),
         ("Cancelled negative gaps", int((cancelled_gap < 0).sum()), "Cancelled shipments remain separate"),
