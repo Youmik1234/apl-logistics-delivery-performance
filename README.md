@@ -22,7 +22,7 @@ A descriptive delivery-performance analytics project using the supplied APL Logi
 - Filtered aggregate-data download (no customer-level rows)
 
 ## Data protection
-The public repository and dashboard use only grouped aggregate records. The original CSV contains customer names and addresses and is intentionally excluded.
+The public repository and dashboard use only grouped aggregate records. The original CSV contains customer names and addresses and is intentionally excluded. The multi-dimensional aggregate table still contains low-count groups; removing direct identifiers does not guarantee anonymity. The data-quality tab reports the minimum cell count and the number of cells below 10. Apply a documented suppression or pooling policy before redistribution beyond this case study.
 
 **Date-range filtering is unavailable** because the supplied CSV has no order, dispatch, ship or delivery date field.
 
