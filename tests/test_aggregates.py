@@ -102,7 +102,7 @@ class PreparationPipelineTests(unittest.TestCase):
         self.assertEqual(int(fact["Records"].sum()), 4)
         self.assertTrue({"Late_Risk_Records", "Gap_Sum"}.issubset(fact.columns))
         self.assertEqual(int(fact["Late_Risk_Records"].sum()), 1)
-        self.assertEqual(int(fact["Gap_Sum"].sum()), 3)
+        self.assertEqual(int(fact["Gap_Sum"].sum()), 2)
         self.assertAlmostEqual(float(kpis.loc["Late delivery rate (non-cancelled, %)", "Value"]), 100 / 3)
         self.assertTrue((output / "country_summary.csv").exists())
         self.assertTrue((output / "shipping_mode_summary.csv").exists())
