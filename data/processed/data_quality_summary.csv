@@ -12,3 +12,5 @@ Actual shipping days range,0-6,Days
 Scheduled shipping days range,0-4,Days
 Date columns,Not present,Date filters and time trends unavailable
 Customer identifiers in exports,Removed,Only grouped aggregate counts are exported
+Minimum public fact-cell count,1,Smallest grouped fact-table cell; not guaranteed anonymous
+Fact-table cells below 10 records,421,Low-count aggregate cells; assess disclosure risk before wider redistribution
