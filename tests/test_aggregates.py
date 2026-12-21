@@ -60,7 +60,10 @@ class PublishedAggregateTests(unittest.TestCase):
         self.assertIn("Late_Rate_Pct", self.countries.columns)
 
     def test_country_ranking_excludes_small_categories(self):
-        self.assertTrue((self.countries["Records"] >= 100).all())
+        self.assertEqual(len(self.countries), 96)
+        self.assertTrue(self.countries["Order Country"].is_unique)
+        self.assertTrue((self.countries["Eligible_Records"] >= 100).all())
+        self.assertTrue(self.countries["Late_Rate_Pct"].between(0, 100).all())
 
     def test_quality_file_records_source_reconciliation(self):
         rows = self.quality.set_index("Check")
