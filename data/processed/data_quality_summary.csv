@@ -1,16 +1,17 @@
 Check,Result,Notes
 Rows,180519,Source records
-Columns,40,Original source fields; before adding derived gap
+Columns,40,Original source fields before derived columns
 Exact duplicate rows,0,Exact full-row duplicates
-Total missing cells,11,All columns
-Non-cancelled gap/status mismatches,0,Expected zero
-Risk flag/status mismatches,0,Expected zero; risk flag mirrors late status
-Cancelled positive gaps,4423,Cancelled records remain separate
-Cancelled zero gaps,1557,Cancelled records remain separate
-Cancelled negative gaps,1774,Cancelled records remain separate
-Actual shipping days range,0-6,Days
-Scheduled shipping days range,0-4,Days
-Date columns,Not present,Date filters and time trends unavailable
-Customer identifiers in exports,Removed,Only grouped aggregate counts are exported
-Minimum public fact-cell count,1,Smallest grouped fact-table cell; not guaranteed anonymous
-Fact-table cells below 10 records,421,Low-count aggregate cells; assess disclosure risk before wider redistribution
+Total missing cells,11,All source columns; missing personal fields are not exported
+Required analytical fields missing,0,All fields used by calculations were checked
+Non-cancelled gap/status mismatches,0,Processing stops if any mismatch is found
+Risk flag/status mismatches,0,Processing stops if any mismatch is found
+Cancelled positive gaps,4423,Cancelled shipments remain separate
+Cancelled zero gaps,1557,Cancelled shipments remain separate
+Cancelled negative gaps,1774,Cancelled shipments remain separate
+Actual shipping days range,0-6,Whole days
+Scheduled shipping days range,0-4,Whole days
+Date columns,Not present,Time trends and date filters are unsupported
+Customer identifiers in public exports,Removed,Only grouped metrics and category dimensions are exported
+Minimum public fact-cell count,1,Small cells are aggregate-only and not guaranteed anonymous
+Fact-table cells below 10 records,421,Disclose residual small-cell risk before wider redistribution
