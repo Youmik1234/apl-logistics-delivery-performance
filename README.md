@@ -2,6 +2,14 @@
 
 **Unified Mentor · Supply Chain Analytics case study**
 
+[![Live Demo](https://img.shields.io/badge/Live%20Dashboard-Render-46E3B7?logo=render&logoColor=white)](https://apl-logistics-delivery-performance.onrender.com)
+
+## Live dashboard
+
+**[Open the APL Logistics Delivery Performance Dashboard](https://apl-logistics-delivery-performance.onrender.com)**
+
+The dashboard is hosted on Render and redeploys automatically when changes are pushed to the main branch.
+
 A descriptive delivery-performance analytics project using the supplied APL Logistics case-study dataset. The project analyses delay gaps, on-time/early/late outcomes, shipping-mode comparisons, regional and market differences, and customer-segment performance through an interactive Streamlit dashboard.
 
 ## Interactive dashboard modules
@@ -12,6 +20,9 @@ A descriptive delivery-performance analytics project using the supplied APL Logi
 - Customer-segment comparison
 - Filters for shipping mode, order region, market and customer segment
 - Filtered aggregate-data download (no customer-level rows)
+
+## Data protection
+The public repository and dashboard use only grouped aggregate records. The original CSV contains customer names and addresses and is intentionally excluded.
 
 **Date-range filtering is unavailable** because the supplied CSV has no order, dispatch, ship or delivery date field.
 
