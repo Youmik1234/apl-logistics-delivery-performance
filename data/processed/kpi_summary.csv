@@ -1,0 +1,15 @@
+KPI,Value,Definition
+Total records,180519,Rows in supplied dataset
+Cancelled records,7754,Excluded from delivery performance denominator
+Eligible non-cancelled records,172765,Denominator for delivery performance
+Late deliveries,98977,Non-cancelled late deliveries
+Exactly on-time deliveries,32196,Actual days equal scheduled days
+Early deliveries,41592,Actual days below scheduled days
+"Late delivery risk ratio (all records, %)",54.82913155955883,Risk flag = 1 / all records
+"Late delivery rate (non-cancelled, %)",57.28996035076549,Late deliveries / non-cancelled records
+"On-time rate (non-cancelled, %)",18.63571904031488,Exactly on schedule / non-cancelled records
+"Early rate (non-cancelled, %)",24.07432060891963,Early / non-cancelled records
+"Within-schedule rate (non-cancelled, %)",42.71003964923451,Early plus exactly on-time / non-cancelled records
+"Average delay among late deliveries (days)",1.6181840225506936,Mean positive gap among late deliveries
+"Average signed delay gap (days)",0.5654964836627789,Mean actual minus scheduled days
+"Median signed delay gap (days)",1.0,Median actual minus scheduled days
