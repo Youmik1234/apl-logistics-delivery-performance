@@ -23,8 +23,68 @@ def load_data():
     )
 
 fact, countries, quality = load_data()
+
+# Backward-compatible support for the first public aggregate export.
+# These fields are reconstructed from the validated source relationships,
+# and are also written explicitly by the updated preparation pipeline.
+base_columns = {
+    "Shipping Mode", "Order Region", "Market", "Customer Segment",
+    "Delivery Status", "Delivery Delay Gap", "Records",
+}
+missing_columns = base_columns.difference(fact.columns)
+if missing_columns:
+    st.error(f"Processed data is missing required columns: {sorted(missing_columns)}")
+    st.stop()
 if fact.empty:
     st.error("Aggregated delivery data is missing.")
+    st.stop()
+
+fact["Records"] = pd.to_numeric(fact["Records"], errors="coerce")
+fact["Delivery Delay Gap"] = pd.to_numeric(fact["Delivery Delay Gap"], errors="coerce")
+if fact[["Records", "Delivery Delay Gap"]].isna().any().any():
+    st.error("Processed aggregate data contains missing or non-numeric counts/gaps.")
+    st.stop()
+if (fact["Records"] <= 0).any():
+    st.error("Processed aggregate data contains non-positive record counts.")
+    st.stop()
+
+if "Late_Risk_Records" not in fact.columns:
+    fact["Late_Risk_Records"] = fact["Records"].where(
+        fact["Delivery Status"].eq("Late delivery"), 0
+    )
+if "Gap_Sum" not in fact.columns:
+    fact["Gap_Sum"] = fact["Delivery Delay Gap"] * fact["Records"]
+
+fact["Late_Risk_Records"] = pd.to_numeric(fact["Late_Risk_Records"], errors="coerce")
+fact["Gap_Sum"] = pd.to_numeric(fact["Gap_Sum"], errors="coerce")
+if fact[["Late_Risk_Records", "Gap_Sum"]].isna().any().any():
+    st.error("Processed aggregate data contains invalid risk counts or gap totals.")
+    st.stop()
+if (fact["Late_Risk_Records"] < 0).any() or (
+    fact["Late_Risk_Records"] > fact["Records"]
+).any():
+    st.error("Processed aggregate data contains invalid late-risk counts.")
+    st.stop()
+if not (fact["Gap_Sum"] == fact["Delivery Delay Gap"] * fact["Records"]).all():
+    st.error("Grouped delay-gap totals do not reconcile. Rebuild the processed data.")
+    st.stop()
+
+status = fact["Delivery Status"]
+expected_risk = fact["Records"].where(status.eq("Late delivery"), 0)
+if not (fact["Late_Risk_Records"] == expected_risk).all():
+    st.error("The late-risk flag does not reconcile with delivery status. Do not use this data.")
+    st.stop()
+
+delivered = status.ne("Shipping canceled")
+gap = fact["Delivery Delay Gap"]
+gap_status_valid = (
+    ((gap > 0) & status.eq("Late delivery"))
+    | ((gap == 0) & status.eq("Shipping on time"))
+    | ((gap < 0) & status.eq("Advance shipping"))
+    | status.eq("Shipping canceled")
+)
+if not gap_status_valid.all():
+    st.error("Shipping-day gaps do not reconcile with delivery status.")
     st.stop()
 
 CANCELLED = "Shipping canceled"
@@ -76,17 +136,21 @@ late_rate = late / eligible * 100 if eligible else 0
 on_time_rate = on_time / eligible * 100 if eligible else 0
 early_rate = early / eligible * 100 if eligible else 0
 within_rate = (on_time + early) / eligible * 100 if eligible else 0
-late_risk_share = late / all_count * 100 if all_count else 0
+risk_count = int(filtered["Late_Risk_Records"].sum())
+if risk_count != late:
+    st.error("Late-risk flag count does not equal late-delivery status. Rebuild the aggregate data.")
+    st.stop()
+late_risk_share = risk_count / all_count * 100 if all_count else 0
 
 late_rows = filtered[filtered["Delivery Status"].eq(LATE)]
 avg_late_gap = (
-    (late_rows["Delivery Delay Gap"] * late_rows["Records"]).sum() / late
+    late_rows["Gap_Sum"].sum() / late
     if late else 0
 )
 eligible_rows = filtered[filtered["Delivery Status"].ne(CANCELLED)]
 eligible_n = int(eligible_rows["Records"].sum())
 avg_signed_gap = (
-    (eligible_rows["Delivery Delay Gap"] * eligible_rows["Records"]).sum() / eligible_n
+    eligible_rows["Gap_Sum"].sum() / eligible_n
     if eligible_n else 0
 )
 
@@ -133,7 +197,7 @@ with overview:
     st.plotly_chart(
         px.bar(pd.DataFrame({
             "Late delivery risk flag": ["1 - Risk flagged", "0 - Not flagged"],
-            "Records": [late, all_count - late],
+            "Records": [risk_count, all_count - risk_count],
         }), x="Late delivery risk flag", y="Records", text="Records",
               title="Late_delivery_risk flag distribution"),
         use_container_width=True,
@@ -178,8 +242,8 @@ with geo_tab:
     st.dataframe(region.sort_values("Late rate (%)", ascending=False).style.format(
         {"Late rate (%)": "{:.2f}%"}), use_container_width=True, hide_index=True)
     all_filters = (
-        selected_modes == modes and selected_regions == regions
-        and selected_markets == markets and selected_segments == segments
+        set(selected_modes) == set(modes) and set(selected_regions) == set(regions)
+        and set(selected_markets) == set(markets) and set(selected_segments) == set(segments)
     )
     if all_filters:
         view = countries[countries["Eligible_Records"] >= 300].nlargest(12, "Late_Rate_Pct")
