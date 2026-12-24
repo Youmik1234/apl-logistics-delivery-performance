@@ -7,10 +7,223 @@ ROOT = Path(__file__).resolve().parent
 DATA = ROOT / "data" / "processed"
 
 st.set_page_config(page_title="APL Logistics | Delivery Performance", page_icon="🚚", layout="wide")
+px.defaults.template = "plotly_white"
+px.defaults.color_discrete_sequence = ["#16818b", "#5b7cce", "#e3a44b", "#68a68e", "#9a87ce"]
 st.markdown("""
 <style>
-.block-container {padding-top: 1.7rem; padding-bottom: 2.5rem;}
-[data-testid="stMetric"] {border:1px solid rgba(128,128,128,.22);border-radius:12px;padding:12px 15px;}
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap');
+
+:root {
+  --apl-ink: #102a43;
+  --apl-muted: #627d98;
+  --apl-teal: #16818b;
+  --apl-line: #e4ebf2;
+  --apl-surface: #ffffff;
+}
+html, body, [class*="css"] {
+  font-family: "DM Sans", "Segoe UI", sans-serif;
+}
+.stApp {
+  background:
+    radial-gradient(circle at 92% 2%, rgba(22,129,139,.08), transparent 24rem),
+    linear-gradient(180deg, #f5f8fc 0%, #eef3f8 100%);
+  color: var(--apl-ink);
+}
+[data-testid="stHeader"] {
+  background: rgba(245,248,252,.82);
+}
+.block-container {
+  max-width: 1480px;
+  padding: 2.0rem 2.4rem 3.0rem;
+}
+[data-testid="stHeading"] h1 {
+  color: #102a43;
+  font-family: "Manrope", "Segoe UI", sans-serif;
+  font-size: clamp(2.05rem, 3vw, 2.8rem);
+  font-weight: 800;
+  letter-spacing: -1.35px;
+  margin: .05rem 0 .15rem;
+}
+[data-testid="stHeading"] h2,
+[data-testid="stHeading"] h3 {
+  color: #173b57;
+  font-family: "Manrope", "Segoe UI", sans-serif;
+  font-weight: 700;
+  letter-spacing: -.35px;
+}
+.apl-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #16818b;
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: 1.45px;
+  text-transform: uppercase;
+  margin: 0 0 .45rem 2px;
+}
+.apl-eyebrow:before {
+  content: "";
+  width: 22px;
+  height: 2px;
+  border-radius: 2px;
+  background: #16818b;
+}
+.apl-subtitle {
+  color: #486581;
+  font-family: "Manrope", "Segoe UI", sans-serif;
+  font-size: 1.08rem;
+  font-weight: 600;
+  margin: -.05rem 0 .55rem;
+}
+.apl-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: .7rem 0 1.15rem;
+}
+.apl-meta-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 11px;
+  border: 1px solid #dce7ef;
+  border-radius: 999px;
+  background: rgba(255,255,255,.78);
+  color: #486581;
+  font-size: .76rem;
+  font-weight: 600;
+}
+[data-testid="stMetric"] {
+  min-height: 116px;
+  background: rgba(255,255,255,.94);
+  border: 1px solid #e3ebf2;
+  border-radius: 17px;
+  padding: 17px 18px 15px;
+  box-shadow: 0 7px 24px rgba(16,42,67,.055);
+  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+}
+[data-testid="stMetric"]:hover {
+  transform: translateY(-2px);
+  border-color: #b8d7dc;
+  box-shadow: 0 12px 28px rgba(16,42,67,.09);
+}
+[data-testid="stMetricLabel"] {
+  color: #627d98 !important;
+  font-size: .78rem !important;
+  font-weight: 600 !important;
+}
+[data-testid="stMetricValue"] {
+  color: #102a43 !important;
+  font-family: "Manrope", "Segoe UI", sans-serif;
+  font-size: clamp(1.45rem, 2vw, 1.9rem) !important;
+  font-weight: 800 !important;
+  letter-spacing: -.7px;
+}
+[data-testid="stMetricDelta"] {font-size: .75rem;}
+[data-testid="stSidebar"] {
+  background: linear-gradient(165deg, #102a43 0%, #153e58 58%, #14566a 100%);
+  border-right: 1px solid rgba(255,255,255,.08);
+}
+[data-testid="stSidebar"] > div:first-child {
+  background: transparent;
+}
+[data-testid="stSidebar"] [data-testid="stHeading"] h1,
+[data-testid="stSidebar"] [data-testid="stHeading"] h2,
+[data-testid="stSidebar"] [data-testid="stHeading"] h3,
+[data-testid="stSidebar"] label,
+[data-testid="stSidebar"] p,
+[data-testid="stSidebar"] .stCaption,
+[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] {
+  color: #edf5fa !important;
+}
+[data-testid="stSidebar"] [data-testid="stHeading"] h2 {
+  font-size: 1.12rem;
+}
+[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] p {
+  color: #c8d9e5 !important;
+  font-size: .84rem;
+  line-height: 1.5;
+}
+[data-testid="stSidebar"] [data-baseweb="select"] > div {
+  background: #f8fbfd;
+  border: 1px solid #d8e5ec;
+  border-radius: 10px;
+}
+[data-testid="stSidebar"] [data-baseweb="select"] * {
+  color: #173b57 !important;
+}
+[data-testid="stSidebar"] [data-testid="stMultiSelect"] [data-baseweb="tag"] {
+  background: #dceff0;
+  border: 0;
+  border-radius: 7px;
+}
+[data-testid="stSidebar"] [data-testid="stMultiSelect"] [data-baseweb="tag"] * {
+  color: #155e66 !important;
+}
+[data-testid="stTabs"] [data-baseweb="tab-list"] {
+  gap: 7px;
+  padding: 7px;
+  background: rgba(226,235,243,.78);
+  border: 1px solid #e1e9f0;
+  border-radius: 14px;
+}
+[data-testid="stTabs"] [data-baseweb="tab"] {
+  height: 42px;
+  padding: 0 16px;
+  border-radius: 10px;
+  color: #526b80;
+  font-size: .84rem;
+  font-weight: 600;
+}
+[data-testid="stTabs"] [aria-selected="true"] {
+  background: #ffffff !important;
+  color: #126f79 !important;
+  box-shadow: 0 2px 8px rgba(16,42,67,.08);
+}
+[data-testid="stPlotlyChart"] {
+  background: rgba(255,255,255,.94);
+  border: 1px solid #e4ebf2;
+  border-radius: 17px;
+  padding: 8px 8px 2px;
+  box-shadow: 0 6px 22px rgba(16,42,67,.045);
+}
+[data-testid="stDataFrame"] {
+  overflow: hidden;
+  border: 1px solid #e2eaf1;
+  border-radius: 13px;
+  background: #fff;
+}
+[data-testid="stAlert"] {
+  border-radius: 13px;
+  border: 1px solid #dce8ef;
+}
+.stDownloadButton button,
+.stButton button {
+  border-radius: 10px;
+  font-weight: 650;
+  border: 1px solid #c9dce4;
+}
+.stDownloadButton button {
+  background: #126f79;
+  color: #fff;
+  border: 0;
+  padding: .55rem 1rem;
+}
+.stDownloadButton button:hover {
+  background: #0e5c66;
+  color: #fff;
+}
+hr {
+  border-color: #e1e9f0;
+}
+[data-testid="stCaptionContainer"] {
+  color: #72879b;
+}
+@media (max-width: 900px) {
+  .block-container {padding: 1.35rem 1.05rem 2rem;}
+  [data-testid="stTabs"] [data-baseweb="tab"] {padding: 0 9px; font-size: .75rem;}
+  [data-testid="stMetric"] {min-height: 100px; padding: 13px;}
+}
 </style>
 """, unsafe_allow_html=True)
 
@@ -92,16 +305,25 @@ LATE = "Late delivery"
 ON_TIME = "Shipping on time"
 EARLY = "Advance shipping"
 
-st.title("🚚 APL Logistics")
-st.subheader("Delivery Performance, Delay Risk & Logistics Efficiency")
-st.caption("Unified Mentor · Supply Chain Analytics · Descriptive decision-support dashboard")
+st.markdown('<div class="apl-eyebrow">Global supply chain · Delivery intelligence</div>', unsafe_allow_html=True)
+st.title("APL Logistics")
+st.markdown('<div class="apl-subtitle">Delivery Performance, Delay Risk & Logistics Efficiency</div>', unsafe_allow_html=True)
+st.markdown("""
+<div class="apl-meta-row">
+  <span class="apl-meta-pill">180,519 source records</span>
+  <span class="apl-meta-pill">5 interactive analytics views</span>
+  <span class="apl-meta-pill">Aggregate data only</span>
+  <span class="apl-meta-pill">Unified Mentor · Supply Chain Analytics</span>
+</div>
+""", unsafe_allow_html=True)
 st.info(
     "This dashboard uses aggregated records only. Delivery Delay Gap = actual shipping days "
     "minus scheduled shipping days. Positive = delayed; zero = exactly on schedule; negative = early."
 )
 
 with st.sidebar:
-    st.header("Dashboard filters")
+    st.header("Explore the data")
+    st.markdown("Adjust the filters below to focus the dashboard on a shipping mode, region, market or customer segment.")
     modes = sorted(fact["Shipping Mode"].dropna().unique().tolist())
     regions = sorted(fact["Order Region"].dropna().unique().tolist())
     markets = sorted(fact["Market"].dropna().unique().tolist())
